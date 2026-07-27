@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏴‍☠️ Ilha do Tesouro — Matemática 2º ano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sea:#0E4C63; --sea-deep:#08344A;
+    --sand:#F6E3BE; --paper:#FFFBF0;
+    --gold:#E9B23C; --gold-dark:#B8842A;
+    --red:#C0392B; --red-dark:#8E2A20;
+    --blue:#1F7A9E; --blue-dark:#155B77;
+    --green:#2E9E5B; --green-soft:#E1F5E8;
+    --gray:#8E876F; --gray-soft:#EFEADD;
+    --ink:#3B2A18;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Nunito',Verdana,sans-serif; font-weight:600;
+    background:var(--sea);
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,.10) 0 3px, transparent 4px),
+      radial-gradient(circle at 78% 12%, rgba(233,178,60,.14) 0 3px, transparent 4px),
+      radial-gradient(circle at 55% 40%, rgba(255,255,255,.08) 0 2px, transparent 3px),
+      radial-gradient(circle at 25% 66%, rgba(233,178,60,.10) 0 2px, transparent 3px),
+      radial-gradient(circle at 88% 58%, rgba(255,255,255,.09) 0 3px, transparent 4px);
+    color:var(--ink); min-height:100vh;
+  }
+  .stage{max-width:560px; margin:0 auto; padding:0 12px 40px;}
+
+  /* ===== Topo: tábuas do navio ===== */
+  .deck{
+    position:relative; margin:0 -12px; padding:20px 16px 26px; text-align:center;
+    background:repeating-linear-gradient(180deg, #A8703C 0 16px, #8E5C2E 16px 32px);
+    border-bottom:7px solid var(--gold);
+    box-shadow:inset 0 -14px 22px rgba(0,0,0,.25);
+  }
+  .deck h1{
+    font-family:'Lilita One',Impact,cursive; font-size:1.95rem; margin:6px 0 2px; color:var(--sea-deep);
+    text-shadow:2px 2px 0 var(--gold); letter-spacing:.5px;
+    background:var(--paper); display:inline-block; padding:6px 16px; border-radius:16px;
+    border:4px solid var(--sea-deep);
+  }
+  .deck .sub{
+    display:inline-block; background:var(--sea-deep); color:var(--gold);
+    font-weight:900; font-size:.82rem; padding:4px 14px; border-radius:999px; margin-top:8px;
+  }
+
+  /* ===== Barra dos pedaços do mapa ===== */
+  .pieces{display:flex; justify-content:center; gap:7px; margin:14px 0 4px; flex-wrap:wrap;}
+  .pc{
+    width:47px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font-size:1.1rem; background:rgba(255,255,255,.14); border:2px dashed rgba(255,255,255,.4);
+    filter:grayscale(1); opacity:.55; transition:.3s;
+  }
+  .pc.won{background:var(--gold); border:2px solid var(--gold-dark); filter:none; opacity:1; transform:scale(1.06);}
+  .pc-label{text-align:center; color:#DCEAF2; font-size:.8rem; font-weight:800; margin-bottom:10px;}
+
+  /* ===== Cartões / telas ===== */
+  .card{
+    background:var(--paper); border-radius:22px; padding:20px 16px; margin:14px 0;
+    border:4px solid var(--sea-deep); box-shadow:0 8px 0 rgba(0,0,0,.35);
+  }
+  .screen{display:none; animation:pop .25s ease;}
+  .screen.on{display:block;}
+  @keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:scale(1);opacity:1}}
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important; transition:none!important;} }
+
+  h2{font-family:'Lilita One',Impact,cursive; font-size:1.4rem; color:var(--red); margin:2px 0 10px; text-align:center;}
+  h3{font-family:'Lilita One',Impact,cursive; font-size:1.12rem; color:var(--blue-dark); margin:14px 0 6px;}
+  p{font-size:1.05rem; line-height:1.55; margin:8px 0;}
+  .big-emoji{font-size:3.1rem; text-align:center; margin:4px 0;}
+
+  /* ===== Botões ===== */
+  .btn{
+    display:block; width:100%; border:none; cursor:pointer; text-align:center;
+    font-family:'Nunito',Verdana,sans-serif; font-weight:900; font-size:1.1rem;
+    padding:15px 12px; margin:10px 0; border-radius:18px; color:#fff;
+    background:var(--blue); box-shadow:0 5px 0 var(--blue-dark); transition:.12s;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 1px 0 var(--blue-dark);}
+  .btn.gold{background:var(--gold); color:var(--sea-deep); box-shadow:0 5px 0 var(--gold-dark);}
+  .btn.red{background:var(--red); box-shadow:0 5px 0 var(--red-dark);}
+  .btn.ghost{background:var(--paper); color:var(--sea-deep); border:3px solid var(--sea-deep); box-shadow:0 5px 0 var(--sea-deep); font-size:1rem; padding:12px;}
+  .btn.done::after{content:" ✅";}
+  .btn:disabled{opacity:.5;}
+  .menu-desc{font-size:.83rem; font-weight:700; color:var(--gray); text-align:center; margin:-6px 0 2px;}
+
+  /* ===== Pílulas de teoria ===== */
+  .pill-box{
+    background:var(--sand); border:3px dashed var(--gold-dark); border-radius:18px;
+    padding:16px; text-align:center; min-height:200px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .pill-box .pe{font-size:2.5rem;}
+  .pill-box p{font-size:1.1rem; font-weight:800;}
+  .pill-dots{text-align:center; margin:10px 0 2px; letter-spacing:4px; color:var(--gray); font-size:.9rem;}
+  .hl{background:var(--gold); padding:0 6px; border-radius:6px; font-weight:900;}
+  .hl-b{color:var(--blue-dark); font-weight:900;}
+  .hl-r{color:var(--red); font-weight:900;}
+
+  /* ===== Perguntas / opções ===== */
+  .q-count{text-align:center; font-weight:900; color:var(--gray); font-size:.84rem; margin-bottom:6px;}
+  .q-sentence{
+    background:var(--sand); border-radius:16px; border:3px solid var(--sea-deep);
+    padding:14px; text-align:center; font-size:1.12rem; font-weight:900; margin:8px 0 14px;
+  }
+  .opt{
+    display:block; width:100%; text-align:left; cursor:pointer;
+    background:#fff; border:3px solid var(--sea-deep); border-radius:16px;
+    font-family:'Nunito',Verdana,sans-serif; font-weight:800; font-size:1.05rem; color:var(--ink);
+    padding:14px; margin:9px 0; box-shadow:0 4px 0 rgba(0,0,0,.18); transition:.12s;
+  }
+  .opt:active{transform:translateY(3px); box-shadow:none;}
+  .opt.right{background:var(--green-soft); border-color:var(--green); color:#1E6B38;}
+  .opt.wrong{background:var(--gray-soft); border-color:var(--gray); color:var(--gray);}
+  .opt:disabled{cursor:default;}
+  .opt-big{text-align:center; font-size:1.6rem; font-family:'Lilita One',Impact,cursive;}
+  .row2{display:flex; gap:10px;}
+  .row2 .opt{width:50%;}
+
+  /* ===== Material dourado (baú, saquinho, moeda) ===== */
+  .mat{display:flex; flex-wrap:wrap; gap:6px; align-items:flex-end; justify-content:center;
+       background:#fff; border:3px solid var(--sea-deep); border-radius:16px; padding:12px; margin:6px 0;}
+  .cent{width:44px; height:44px; border:2px solid var(--gold-dark); border-radius:4px;
+        background:
+          repeating-linear-gradient(90deg, rgba(184,132,42,.5) 0 1px, transparent 1px 8.8px),
+          repeating-linear-gradient(180deg, rgba(184,132,42,.5) 0 1px, transparent 1px 8.8px),
+          var(--gold);}
+  .dez{width:10px; height:44px; border:2px solid var(--gold-dark); border-radius:3px;
+       background:repeating-linear-gradient(180deg, rgba(184,132,42,.5) 0 1px, transparent 1px 8.8px), var(--gold);}
+  .un{width:10px; height:10px; border:2px solid var(--gold-dark); border-radius:50%; background:var(--gold);}
+  .legend{font-size:.82rem; font-weight:800; color:var(--gray); text-align:center; margin:2px 0 8px;}
+
+  /* ===== Quadro C D U ===== */
+  .cdu{width:100%; border-collapse:collapse; margin:8px 0;}
+  .cdu td{border:3px solid var(--sea-deep); padding:10px; text-align:center; font-weight:900; font-size:1.3rem; background:#fff;}
+  .cdu .ch td{background:var(--sea-deep); color:var(--gold); font-size:1rem;}
+
+  /* ===== Tabela de dados ===== */
+  .dados{width:100%; border-collapse:collapse; margin:8px 0; font-size:1rem;}
+  .dados td{border:2px solid var(--sea-deep); padding:9px; text-align:center; font-weight:800; background:#fff;}
+  .dados .dh td{background:var(--blue); color:#fff; font-weight:900;}
+  .dados .dt td{background:var(--sand); font-family:'Lilita One',Impact,cursive; font-size:1.05rem;}
+
+  /* ===== Malha quadriculada (mapa) ===== */
+  .grid{border-collapse:collapse; margin:10px auto; background:#fff;}
+  .grid td{width:52px; height:52px; border:2px solid var(--sea-deep); text-align:center; font-size:1.5rem; padding:0;}
+  .grid .gh{background:var(--sea-deep); color:var(--gold); font-family:'Lilita One',Impact,cursive; font-size:1.1rem; width:34px; height:34px;}
+  .grid .gclick{cursor:pointer; background:#FDFAF0;}
+  .grid .gclick:active{background:var(--sand);}
+  .grid .gc.right{background:var(--green-soft); box-shadow:inset 0 0 0 3px var(--green);}
+  .grid .gc.wrong{background:var(--gray-soft); box-shadow:inset 0 0 0 3px var(--gray);}
+  .grid-hint{text-align:center; font-size:.84rem; font-weight:800; color:var(--gray);}
+  .arrows{text-align:center; font-size:2rem; letter-spacing:8px; background:var(--sand);
+          border:3px dashed var(--gold-dark); border-radius:14px; padding:10px; margin:8px 0;}
+
+  /* ===== Ordenar números (bolinhas) ===== */
+  .built{
+    min-height:54px; background:var(--sand); border:3px dashed var(--gold-dark); border-radius:16px;
+    padding:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 12px;
+    font-weight:900; font-size:1.1rem;
+  }
+  .built .bw{background:var(--green-soft); border:2px solid var(--green); border-radius:10px; padding:5px 10px; color:#1E6B38;}
+  .balls{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:6px 0;}
+  .ball{
+    cursor:pointer; border:3px solid var(--sea-deep); border-radius:999px;
+    background:radial-gradient(circle at 30% 30%, #fff, var(--gold));
+    font-family:'Nunito',Verdana,sans-serif; font-weight:900; font-size:1.15rem; color:var(--sea-deep);
+    padding:14px 18px; box-shadow:0 4px 0 rgba(0,0,0,.25);
+  }
+  .ball:active{transform:translateY(3px); box-shadow:none;}
+  .ball.used{visibility:hidden;}
+
+  /* ===== Feedback ===== */
+  .fb{border-radius:16px; padding:14px; margin:12px 0; font-size:1rem; line-height:1.5; display:none;}
+  .fb.on{display:block; animation:pop .2s ease;}
+  .fb.ok{background:var(--green-soft); border:3px solid var(--green); color:#1E6B38; font-weight:800;}
+  .fb.no{background:var(--gray-soft); border:3px solid var(--gray); color:#5C5850; font-weight:700;}
+  .fb .fb-right{display:block; margin-top:8px; color:#1E6B38; font-weight:900;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .shake{animation:shake .3s ease;}
+
+  /* ===== Cartaz de revisão ===== */
+  .poster{background:var(--sand); border:5px double var(--red); border-radius:16px; padding:14px; margin:12px 0;}
+  .poster h3{margin-top:2px; text-align:center;}
+  .poster table{width:100%; border-collapse:collapse; margin:6px 0;}
+  .poster td{border:2px solid var(--sea-deep); padding:8px; font-size:.93rem; font-weight:800; background:#fff; text-align:center;}
+  .poster .pt-head td{background:var(--sea-deep); color:var(--gold); font-weight:900;}
+  .steps{counter-reset:s; list-style:none; padding:0; margin:6px 0;}
+  .steps li{
+    counter-increment:s; background:#fff; border:2px solid var(--sea-deep); border-radius:12px;
+    padding:10px 10px 10px 46px; margin:7px 0; position:relative; font-weight:800; font-size:.96rem;
+  }
+  .steps li::before{
+    content:counter(s); position:absolute; left:8px; top:50%; transform:translateY(-50%);
+    width:28px; height:28px; border-radius:50%; background:var(--red); color:#fff;
+    font-family:'Lilita One',Impact,cursive; display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ===== Medalha / final ===== */
+  .medal{font-size:4.3rem; text-align:center; margin:6px 0;}
+  .code-box{
+    text-align:center; background:var(--sea-deep); color:var(--gold); border-radius:14px;
+    font-family:'Lilita One',Impact,cursive; font-size:1.5rem; letter-spacing:2px; padding:12px; margin:10px 0;
+  }
+
+  /* ===== Confete ===== */
+  .cf{position:fixed; top:-20px; z-index:99; font-size:1.3rem; animation:fall linear forwards; pointer-events:none;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+
+  /* ===== Área dos pais ===== */
+  .pais-link{text-align:center; margin-top:18px;}
+  .pais-link button{background:none; border:none; color:#A9C6D6; font-family:'Nunito',Verdana,sans-serif; font-weight:800; font-size:.82rem; text-decoration:underline; cursor:pointer;}
+  .save-info{font-size:.84rem; color:var(--gray); text-align:center; font-weight:700;}
+  .back-row{display:flex; gap:10px;}
+  .back-row .btn{flex:1;}
+  textarea{width:100%; border:2px solid var(--sea-deep); border-radius:12px; padding:8px; font-family:monospace; font-size:.75rem; min-height:70px;}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="deck">
+    <div style="font-size:2rem">🏴‍☠️</div>
+    <h1>Ilha do Tesouro</h1><br>
+    <span class="sub">MATEMÁTICA • VERIFICAÇÃO DE 30/07 • 2º ANO</span>
+  </div>
+
+  <div class="pieces" id="pieceBar">
+    <div class="pc" id="pc1">🗺️</div><div class="pc" id="pc2">🗺️</div><div class="pc" id="pc3">🗺️</div>
+    <div class="pc" id="pc4">🗺️</div><div class="pc" id="pc5">🗺️</div><div class="pc" id="pc6">🗺️</div>
+  </div>
+  <div class="pc-label">Junte os 6 pedaços do mapa para achar o Tesouro Final! 💎</div>
+
+  <!-- ============ MENU ============ -->
+  <section class="screen on" id="scr-menu">
+    <div class="card">
+      <div class="big-emoji">🦜</div>
+      <p style="text-align:center; font-weight:800;">Olá, jovem aprendiz! Eu sou o <span class="hl-r">Papagaio Pepita</span>, guardião do mapa. Escolha uma parada da ilha e vamos caçar tesouros!</p>
+      <button class="btn gold" onclick="go('cartaz')">📜 Mapa da Revisão</button>
+      <p class="menu-desc">Toda a matéria da prova em um cartaz só</p>
+      <button class="btn" id="mb1" onclick="startP(1)">🪙 Baú das Centenas</button>
+      <button class="btn" id="mb2" onclick="startP(2)">🔢 Trilha dos Números</button>
+      <button class="btn" id="mb3" onclick="startP(3)">⚔️ Contas do Capitão</button>
+      <button class="btn" id="mb4" onclick="startP(4)">🗺️ Mapa Quadriculado</button>
+      <button class="btn" id="mb5" onclick="startP(5)">🧭 Rota do Navio</button>
+      <button class="btn" id="mb6" onclick="startP(6)">📊 Diário de Bordo</button>
+      <button class="btn red" id="mbF" onclick="startFinal()">💎 Tesouro Final</button>
+      <p class="menu-desc" id="finalHint">Complete as 6 paradas para liberar!</p>
+      <div class="save-info" id="saveInfo"></div>
+    </div>
+    <div class="pais-link"><button onclick="go('pais')">👨‍👩‍👧 Área dos pais</button></div>
+  </section>
+
+  <!-- ============ CARTAZ ============ -->
+  <section class="screen" id="scr-cartaz">
+    <div class="card">
+      <h2>📜 Mapa da Revisão</h2>
+      <p style="text-align:center;">Tudo o que cai na prova, em um cartaz só. Leia com um adulto! 🤗</p>
+
+      <div class="poster">
+        <h3>🪙 CENTENA, DEZENA E UNIDADE</h3>
+        <table>
+          <tr class="pt-head"><td>Peça</td><td>Vale</td><td>Nome</td></tr>
+          <tr><td>🧰 baú</td><td>100</td><td>1 centena</td></tr>
+          <tr><td>💰 saquinho</td><td>10</td><td>1 dezena</td></tr>
+          <tr><td>🪙 moeda</td><td>1</td><td>1 unidade</td></tr>
+        </table>
+        <p style="font-size:.94rem;">💡 2 baús + 3 saquinhos + 5 moedas = <b>235</b><br>
+        E dá para escrever assim: <b>235 = 200 + 30 + 5</b> (isso é <b>decompor</b>).</p>
+        <table>
+          <tr class="pt-head"><td>C</td><td>D</td><td>U</td></tr>
+          <tr><td>2</td><td>3</td><td>5</td></tr>
+        </table>
+        <p style="font-size:.94rem;">💡 Cada algarismo tem um valor pelo <b>lugar</b> onde está:<br>
+        no 862 → o <b>8</b> vale 800, o <b>6</b> vale 60, o <b>2</b> vale 2.</p>
+      </div>
+
+      <div class="poster">
+        <h3>🔢 SEQUÊNCIA E ESCRITA (100 a 400)</h3>
+        <ol class="steps">
+          <li><b>Sucessor</b> = o que vem <b>depois</b> (+1). Depois do 199 vem <b>200</b>.</li>
+          <li><b>Antecessor</b> = o que vem <b>antes</b> (−1). Antes do 300 vem <b>299</b>.</li>
+          <li>Para saber quem é <b>maior</b>: olhe primeiro as centenas; se empatar, as dezenas.</li>
+          <li>Sinais: <b>&gt;</b> é maior que • <b>&lt;</b> é menor que. Ex.: 190 &gt; 155.</li>
+          <li>Lendo: 305 = <b>trezentos e cinco</b> • 240 = <b>duzentos e quarenta</b>.</li>
+        </ol>
+      </div>
+
+      <div class="poster">
+        <h3>⚔️ SITUAÇÕES-PROBLEMA</h3>
+        <table>
+          <tr class="pt-head"><td>Pistas de + (adição)</td><td>Pistas de − (subtração)</td></tr>
+          <tr><td>ao todo, no total, juntos, ganhou, chegaram mais</td><td>sobrou, faltam, gastou, comeu, quantos a mais, quantos a menos</td></tr>
+        </table>
+        <ol class="steps">
+          <li>Leia o problema com calma e ache a <b>pergunta</b>.</li>
+          <li>Descubra a operação pelas <b>pistas</b> da tabela.</li>
+          <li>Arme a conta: unidade embaixo de unidade, dezena embaixo de dezena.</li>
+          <li>Responda com uma <b>frase</b>: "No total, ..." ou "Sobraram ...".</li>
+        </ol>
+      </div>
+
+      <div class="poster">
+        <h3>🗺️ LOCALIZAÇÃO NA MALHA</h3>
+        <table>
+          <tr class="pt-head"><td>COLUNA ⬆️</td><td>LINHA ➡️</td></tr>
+          <tr><td>fileira <b>em pé</b>, como um poste</td><td>fileira <b>deitada</b>, como o horizonte</td></tr>
+          <tr><td>tem <b>letra</b> (A, B, C...)</td><td>tem <b>número</b> (1, 2, 3...)</td></tr>
+        </table>
+        <p style="font-size:.94rem;">💡 A <b>casa</b> é o encontro dos dois: coluna C + linha 3 = <b>C3</b>.<br>
+        Sempre <b>primeiro a letra</b>, depois o número!<br>
+        Também usamos: <b>acima, abaixo, à direita, à esquerda, entre</b>.</p>
+      </div>
+
+      <div class="poster">
+        <h3>🧭 MOVIMENTAÇÃO (código de setas)</h3>
+        <table>
+          <tr class="pt-head"><td>⬆️</td><td>⬇️</td><td>➡️</td><td>⬅️</td></tr>
+          <tr><td>sobe 1</td><td>desce 1</td><td>vai 1 p/ direita</td><td>vai 1 p/ esquerda</td></tr>
+        </table>
+        <p style="font-size:.94rem;">💡 Siga <b>uma seta de cada vez</b> com o dedo, andando 1 quadradinho por seta.<br>
+        O <b>caminho mais curto</b> é o que passa por <b>menos quadradinhos</b>.</p>
+      </div>
+
+      <div class="poster">
+        <h3>📊 INTERPRETAÇÃO DE DADOS</h3>
+        <ol class="steps">
+          <li>A <b>tabela</b> guarda informações em linhas e colunas.</li>
+          <li>Ache a <b>linha</b> do que a pergunta pede e leia o número dela.</li>
+          <li>"Ao todo / no total" → <b>somar</b> todos os números.</li>
+          <li>"Quantos a mais / a menos" → <b>subtrair</b> um do outro.</li>
+        </ol>
+      </div>
+
+      <button class="btn ghost" onclick="go('menu')">⬅️ Voltar para a ilha</button>
+    </div>
+  </section>
+
+  <!-- ============ PÍLULAS ============ -->
+  <section class="screen" id="scr-pill">
+    <div class="card">
+      <h2 id="pillTitle"></h2>
+      <div class="pill-box" id="pillBox"></div>
+      <div class="pill-dots" id="pillDots"></div>
+      <button class="btn gold" id="pillNext">Entendi! Próximo ➡️</button>
+      <button class="btn ghost" onclick="go('menu')">⬅️ Menu</button>
+    </div>
+  </section>
+
+  <!-- ============ JOGO ============ -->
+  <section class="screen" id="scr-game">
+    <div class="card">
+      <h2 id="gameTitle"></h2>
+      <div class="q-count" id="gameCount"></div>
+      <div id="gameArea"></div>
+      <div class="fb" id="gameFb"></div>
+      <button class="btn gold" id="gameNext" style="display:none;">Continuar ➡️</button>
+      <button class="btn ghost" onclick="go('menu')">⬅️ Menu</button>
+    </div>
+  </section>
+
+  <!-- ============ PARADA CONCLUÍDA ============ -->
+  <section class="screen" id="scr-won">
+    <div class="card" style="text-align:center;">
+      <div class="medal">🗺️</div>
+      <h2>Pedaço do mapa conquistado!</h2>
+      <p id="wonMsg" style="font-weight:800;"></p>
+      <button class="btn" onclick="go('menu')">🏝️ Voltar para a ilha</button>
+    </div>
+  </section>
+
+  <!-- ============ FINAL ============ -->
+  <section class="screen" id="scr-fim">
+    <div class="card" style="text-align:center;">
+      <div class="medal">💎</div>
+      <h2>Tesouro encontrado!</h2>
+      <p style="font-weight:900; font-size:1.2rem;" id="fimScore"></p>
+      <p id="fimMsg"></p>
+      <div class="code-box" id="fimCode"></div>
+      <p style="font-size:.9rem; color:var(--gray);">Mostre este código para o adulto que está com você! 😉</p>
+      <button class="btn red" onclick="startFinal()">🔁 Jogar o Tesouro Final de novo</button>
+      <button class="btn" onclick="go('menu')">🏝️ Voltar para a ilha</button>
+    </div>
+  </section>
+
+  <!-- ============ ÁREA DOS PAIS ============ -->
+  <section class="screen" id="scr-pais">
+    <div class="card">
+      <h2>👨‍👩‍👧 Área dos pais</h2>
+      <p style="font-size:.94rem;">O progresso é salvo <b>automaticamente</b> neste aparelho. Conteúdo da Verificação de 30/07: interpretação de dados, situações-problema (adição e subtração), localização (pp. 146, 147, 152, 153), movimentação (pp. 162 a 164), centena/dezena/unidade (pp. 124, 125, 129, 135, 138) e sequência e escrita dos números de 100 a 400.</p>
+      <div id="paisStatus"></div>
+      <h3>💾 Backup do progresso</h3>
+      <div class="back-row">
+        <button class="btn" onclick="exportar()">📥 Exportar</button>
+        <button class="btn" onclick="importar()">📤 Importar</button>
+      </div>
+      <textarea id="backupBox" placeholder="O código do backup aparece (ou é colado) aqui."></textarea>
+      <button class="btn ghost" onclick="zerar()">🗑️ Zerar tudo</button>
+      <button class="btn" onclick="go('menu')">⬅️ Voltar</button>
+    </div>
+  </section>
+
+</div>
+<script>
+/* =====================================================
+   ILHA DO TESOURO — Matemática 2º ano (verificação 30/07)
+   ===================================================== */
+
+/* ---------- Estado + salvamento automático ---------- */
+var KEY='ilhaDoTesouro_v1';
+var S={pieces:[false,false,false,false,false,false], finalScore:null, finalCode:null, savedAt:null};
+try{ var raw=localStorage.getItem(KEY); if(raw){ S=Object.assign(S, JSON.parse(raw)); } }catch(e){}
+function save(){ S.savedAt=new Date().toLocaleString('pt-BR'); try{localStorage.setItem(KEY, JSON.stringify(S));}catch(e){} refreshMenu(); }
+
+/* ---------- Sons ---------- */
+var AC=null;
+function beep(ok){
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.connect(g); g.connect(AC.destination);
+    o.type='triangle'; g.gain.value=.08;
+    if(ok){ o.frequency.value=660; o.start(); o.frequency.exponentialRampToValueAtTime(990, AC.currentTime+.15); o.stop(AC.currentTime+.18); }
+    else{ o.frequency.value=220; o.start(); o.frequency.exponentialRampToValueAtTime(160, AC.currentTime+.2); o.stop(AC.currentTime+.25); }
+  }catch(e){}
+}
+
+/* ---------- Confete ---------- */
+function confetti(n){
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var em=['🪙','💎','⭐','🗺️','🏴‍☠️','🦜'];
+  for(var i=0;i<(n||24);i++){
+    var d=document.createElement('div'); d.className='cf';
+    d.textContent=em[Math.floor(Math.random()*em.length)];
+    d.style.left=(Math.random()*100)+'vw';
+    d.style.animationDuration=(2+Math.random()*2)+'s';
+    document.body.appendChild(d);
+    (function(el){ setTimeout(function(){ el.remove(); },4500); })(d);
+  }
+}
+
+/* ---------- Navegação ---------- */
+function go(id){
+  var all=document.querySelectorAll('.screen');
+  for(var i=0;i<all.length;i++) all[i].classList.remove('on');
+  document.getElementById('scr-'+id).classList.add('on');
+  window.scrollTo({top:0});
+  if(id==='menu') refreshMenu();
+  if(id==='pais') renderPais();
+}
+function refreshMenu(){
+  for(var i=1;i<=6;i++){
+    document.getElementById('pc'+i).classList.toggle('won', !!S.pieces[i-1]);
+    document.getElementById('mb'+i).classList.toggle('done', !!S.pieces[i-1]);
+  }
+  var all=S.pieces.every(Boolean);
+  document.getElementById('mbF').disabled=!all;
+  document.getElementById('finalHint').textContent = all ? 'Liberado! O tesouro é seu, jovem aprendiz! 💎' : 'Complete as 6 paradas para liberar!';
+  document.getElementById('saveInfo').textContent = S.savedAt ? ('💾 Salvo automaticamente em '+S.savedAt) : '';
+}
+
+/* ---------- Embaralhar ---------- */
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function idx(arr){ return arr.map(function(_,i){ return i; }); }
+
+/* =====================================================
+   HELPERS VISUAIS
+   ===================================================== */
+function mat(c,d,u){
+  var h='<div class="mat">', i;
+  for(i=0;i<c;i++) h+='<span class="cent"></span>';
+  for(i=0;i<d;i++) h+='<span class="dez"></span>';
+  for(i=0;i<u;i++) h+='<span class="un"></span>';
+  h+='</div><div class="legend">🧰 quadrado grande = 100 &nbsp;•&nbsp; 💰 barrinha = 10 &nbsp;•&nbsp; 🪙 bolinha = 1</div>';
+  return h;
+}
+function cdu(c,d,u){
+  return '<table class="cdu"><tr class="ch"><td>C</td><td>D</td><td>U</td></tr>'+
+         '<tr><td>'+c+'</td><td>'+d+'</td><td>'+u+'</td></tr></table>';
+}
+function tabela(titulo, linhas){
+  var h='<table class="dados"><tr class="dt"><td colspan="2">'+titulo+'</td></tr>'+
+        '<tr class="dh"><td>O quê</td><td>Quantidade</td></tr>';
+  for(var i=0;i<linhas.length;i++) h+='<tr><td>'+linhas[i][0]+'</td><td>'+linhas[i][1]+'</td></tr>';
+  return h+'</table>';
+}
+var COLS=['A','B','C','D','E'];
+function gridHTML(g, clickable){
+  var h='<table class="grid"><tr><td class="gh"></td>';
+  for(var c=0;c<5;c++) h+='<td class="gh">'+COLS[c]+'</td>';
+  h+='</tr>';
+  for(var r=1;r<=5;r++){
+    h+='<tr><td class="gh">'+r+'</td>';
+    for(var c2=0;c2<5;c2++){
+      var k=COLS[c2]+r;
+      var it=(g.items&&g.items[k])?g.items[k]:'';
+      if(g.mark===k) it='⛵';
+      h+='<td class="gc'+(clickable?' gclick':'')+'" id="cell'+k+'"'+(clickable?' onclick="gAns(\''+k+'\')"':'')+'>'+it+'</td>';
+    }
+    h+='</tr>';
+  }
+  h+='</table>';
+  if(clickable) h+='<div class="grid-hint">👆 Toque no quadradinho certo</div>';
+  return h;
+}
+function setas(s){ return '<div class="arrows">'+s+'</div>'; }
+/* =====================================================
+   CONTEÚDO DAS 6 PARADAS
+   ===================================================== */
+function prob(txt){
+  return '<div style="background:#fff;border:3px solid var(--sea-deep);border-radius:16px;padding:12px;font-size:1.02rem;font-weight:800;line-height:1.5;">🦜 '+txt+'</div>';
+}
+var MAPA_ILHA={items:{'A2':'🐙','B1':'🌴','B5':'🐚','C3':'🦜','D2':'🗿','D3':'🥥','D4':'🧰','E5':'💎'}};
+var OPS=['Adição (+) ➕','Subtração (−) ➖'];
+
+var TAB1=tabela('Tesouros achados no sábado',[['🪙 Moedas','50'],['🦪 Pérolas','20'],['💎 Rubis','40']]);
+var TAB2=tabela('Baús achados na semana',[['Segunda-feira','15'],['Terça-feira','23'],['Quarta-feira','8'],['Quinta-feira','30']]);
+
+var EST={
+
+/* ---------- 1. BAÚ DAS CENTENAS ---------- */
+1:{title:'🪙 Baú das Centenas',
+ win:'Você conta tesouro como um capitão de verdade: centena, dezena e unidade! 🪙',
+ pills:[
+  {e:'🦜🧰', t:'Todo tesouro se conta em <span class="hl">três tamanhos</span>: baú, saquinho e moeda.'},
+  {e:'🧰', t:'1 <span class="hl-b">baú</span> = 1 <b>centena</b> = <b>100</b> moedas. É o quadrado grande do material dourado!'},
+  {e:'💰', t:'1 <span class="hl-b">saquinho</span> = 1 <b>dezena</b> = <b>10</b> moedas. É a barrinha.'},
+  {e:'🪙', t:'1 <span class="hl-b">moeda</span> = 1 <b>unidade</b> = <b>1</b>. É a bolinha sozinha.'},
+  {e:'🔢', t:'2 baús + 3 saquinhos + 5 moedas = <span class="hl">235</span>. No quadro fica C=2, D=3, U=5.'},
+  {e:'✂️', t:'Dá para <span class="hl">decompor</span>: 235 = <b>200 + 30 + 5</b>. Cada algarismo vale pelo lugar onde está!'},
+  {e:'🗺️', t:'Sua vez, jovem aprendiz: vamos contar o tesouro!'}
+ ],
+ qs:[
+  {v:mat(2,3,5), q:'Quantas moedas há neste tesouro?', opts:['235','253','2035'], r:0,
+   exp:'São 2 quadrados grandes (200), 3 barrinhas (30) e 5 bolinhas (5). Juntando: 200 + 30 + 5 = <b>235</b>.'},
+  {v:mat(1,0,6), q:'E quantas moedas há aqui?', opts:['106','160','16'], r:0,
+   exp:'1 quadrado grande (100), <b>nenhuma</b> barrinha (0 dezenas) e 6 bolinhas (6). Fica 100 + 0 + 6 = <b>106</b>. O zero guarda o lugar das dezenas!'},
+  {v:mat(3,1,2), q:'Quantas moedas há neste tesouro?', opts:['312','321','3012'], r:0,
+   exp:'3 centenas (300) + 1 dezena (10) + 2 unidades (2) = <b>312</b>.'},
+  {q:'1 centena + 7 dezenas + 9 unidades = ?', opts:['179','197','1079'], r:0,
+   exp:'1 centena vale 100, 7 dezenas valem 70 e 9 unidades valem 9. Então 100 + 70 + 9 = <b>179</b>.'},
+  {q:'4 dezenas + 8 unidades = ?', opts:['48','408','84'], r:0,
+   exp:'Não há centena nenhuma! 4 dezenas valem 40 e 8 unidades valem 8: 40 + 8 = <b>48</b>.'},
+  {v:cdu(3,0,7), q:'Que número está escrito neste quadro?', opts:['307','370','37'], r:0,
+   exp:'C=3 (300), D=0 (nenhuma dezena) e U=7 (7). Fica <b>307</b>, que se lê trezentos e sete.'},
+  {q:'No número 862, quanto vale o algarismo 6?', opts:['6 dezenas, ou seja 60','6 unidades, ou seja 6','6 centenas, ou seja 600'], r:0,
+   exp:'No 862 o 8 está no lugar das centenas (800), o <b>6 está no lugar das dezenas (60)</b> e o 2 nas unidades (2).'},
+  {q:'No número 817, quanto vale o algarismo 7?', opts:['7 unidades, ou seja 7','7 dezenas, ou seja 70','7 centenas, ou seja 700'], r:0,
+   exp:'O 7 está no <b>último lugar</b>, que é o das unidades. Então ele vale <b>7</b>. Cuidado: no 871 o 7 valeria 70!'},
+  {q:'Qual é a decomposição do número 594?', opts:['500 + 90 + 4','5 + 9 + 4','400 + 90 + 5'], r:0,
+   exp:'5 centenas = 500, 9 dezenas = 90 e 4 unidades = 4. Por isso 594 = <b>500 + 90 + 4</b>.'},
+  {q:'Como se lê o número 240?', opts:['duzentos e quarenta','vinte e quatro','duzentos e quatro'], r:0,
+   exp:'2 centenas = duzentos, 4 dezenas = quarenta e 0 unidade não se fala. Fica <b>duzentos e quarenta</b>.'}
+ ]},
+
+/* ---------- 2. TRILHA DOS NÚMEROS ---------- */
+2:{title:'🔢 Trilha dos Números',
+ win:'A trilha dos números de 100 a 400 não tem mais segredo para você! 🔢',
+ pills:[
+  {e:'🥾', t:'A trilha dos números vai de 1 em 1: 198, 199, <span class="hl">200</span>, 201...'},
+  {e:'➡️', t:'O <span class="hl-b">sucessor</span> é o que vem <b>depois</b> (soma 1). O sucessor de 199 é <b>200</b>.'},
+  {e:'⬅️', t:'O <span class="hl-r">antecessor</span> é o que vem <b>antes</b> (tira 1). O antecessor de 300 é <b>299</b>.'},
+  {e:'⚖️', t:'Para ver quem é <b>maior</b>, olhe primeiro as <span class="hl">centenas</span>. Se empatar, olhe as dezenas.'},
+  {e:'🐊', t:'O sinal <b>&gt;</b> é "maior que" e o <b>&lt;</b> é "menor que". A boquinha sempre abre para o maior: 190 &gt; 155.'},
+  {e:'🔁', t:'Alguns números pulam de 5 em 5, de 10 em 10 ou de 100 em 100. Descubra o <span class="hl">padrão</span> e continue!'},
+  {e:'🗣️', t:'Lendo: 305 é <b>trezentos e cinco</b>. Vamos à trilha!'}
+ ],
+ qs:[
+  {q:'Complete a trilha: 198, 199, ___', opts:['200','299','210'], r:0,
+   exp:'Depois do 199 vem o <b>200</b>. As 10 dezenas do 199 completam uma centena nova!'},
+  {q:'Qual número vem DEPOIS de 259? (o sucessor)', opts:['260','258','269'], r:0,
+   exp:'Sucessor é somar 1: 259 + 1 = <b>260</b>.'},
+  {q:'Qual número vem ANTES de 300? (o antecessor)', opts:['299','301','200'], r:0,
+   exp:'Antecessor é tirar 1: 300 − 1 = <b>299</b>.'},
+  {tipo:'ordem', q:'Toque nos números do MENOR para o MAIOR:', nums:[175,155,190,165],
+   exp:'Todos têm 1 centena, então a gente olha as dezenas: 5, 6, 7 e 9. A ordem certa é <b>155, 165, 175, 190</b>.'},
+  {q:'Qual destes números é o MAIOR?', opts:['198','189','181'], r:0,
+   exp:'Todos começam com 1 centena. Nas dezenas: 9, 8 e 8. O 198 tem 9 dezenas — é o <b>maior</b>.'},
+  {q:'Qual sinal completa? &nbsp; 190 ___ 155', opts:['&gt;','&lt;','='], r:0,
+   exp:'190 é maior que 155, então usamos <b>&gt;</b>. A boquinha do sinal abre sempre para o número maior!'},
+  {q:'Descubra o padrão (de 5 em 5): 325, 330, 335, ___', opts:['340','336','345'], r:0,
+   exp:'A cada passo soma 5: 335 + 5 = <b>340</b>.'},
+  {q:'Descubra o padrão (voltando de 100 em 100): 871, 771, 671, ___', opts:['571','661','581'], r:0,
+   exp:'A cada passo tira 100, então só a centena muda: 671 − 100 = <b>571</b>.'},
+  {q:'Como se escreve o número trezentos e doze?', opts:['312','30012','3012'], r:0,
+   exp:'Trezentos = 3 centenas e doze = 1 dezena + 2 unidades. Fica <b>312</b>.'},
+  {tipo:'ordem', q:'Toque nos números do MENOR para o MAIOR:', nums:[204,240,214,220],
+   exp:'Todos têm 2 centenas. Olhando as dezenas (0, 1, 2 e 4): <b>204, 214, 220, 240</b>.'}
+ ]},
+
+/* ---------- 3. CONTAS DO CAPITÃO ---------- */
+3:{title:'⚔️ Contas do Capitão',
+ win:'Você resolveu todos os problemas do capitão, somando e subtraindo! ⚔️',
+ pills:[
+  {e:'🦜📜', t:'Um problema é uma historinha que termina com uma <span class="hl">pergunta</span>. Ache a pergunta primeiro!'},
+  {e:'➕', t:'Pistas de <span class="hl-b">adição</span>: ao todo, no total, juntos, ganhou, chegaram mais.'},
+  {e:'➖', t:'Pistas de <span class="hl-r">subtração</span>: sobrou, faltam, gastou, comeu, quantos a mais, quantos a menos.'},
+  {e:'🧮', t:'Depois arme a conta certinho: <b>unidade embaixo de unidade</b>, dezena embaixo de dezena.'},
+  {e:'✍️', t:'E responda com uma frase: "No total, ..." ou "Sobraram ...".'},
+  {e:'⚔️', t:'Vamos ajudar o capitão!'}
+ ],
+ qs:[
+  {v:prob('O capitão achou <b>124 moedas</b> de manhã e <b>135 moedas</b> à tarde.'),
+   q:'Para saber quantas moedas ele achou AO TODO, que conta é?', opts:OPS, r:0,
+   exp:'"Ao todo" é pista de <b>adição</b>: a gente junta as duas quantidades.'},
+  {v:prob('O capitão achou <b>124 moedas</b> de manhã e <b>135 moedas</b> à tarde.'),
+   q:'Quantas moedas ele achou ao todo?', opts:['259','239','111'], r:0,
+   exp:'124 + 135 = <b>259</b>. No total, o capitão achou 259 moedas.'},
+  {v:prob('A oficina do porto fez <b>132 barquinhos</b> na segunda-feira e <b>155 barquinhos</b> na terça-feira.'),
+   q:'Quantos barquinhos foram feitos nesses dois dias?', opts:['287','277','23'], r:0,
+   exp:'"Nos dois dias" pede adição: 132 + 155 = <b>287</b> barquinhos.'},
+  {v:prob('O álbum de mapas fica completo com <b>458 figurinhas</b>. O pirata já colou <b>232</b>.'),
+   q:'Para saber quantas FALTAM, que conta é?', opts:OPS, r:1,
+   exp:'"Quantas faltam" é pista de <b>subtração</b>: tiramos o que ele já tem do total.'},
+  {v:prob('O álbum de mapas fica completo com <b>458 figurinhas</b>. O pirata já colou <b>232</b>.'),
+   q:'Quantas figurinhas ainda faltam?', opts:['226','690','216'], r:0,
+   exp:'458 − 232 = <b>226</b>. Ainda faltam 226 figurinhas.'},
+  {v:prob('O navio tinha <b>327 cocos</b>. Durante a semana a tripulação comeu <b>105 cocos</b>.'),
+   q:'Quantos cocos sobraram no navio?', opts:['222','432','232'], r:0,
+   exp:'"Sobraram" pede subtração: 327 − 105 = <b>222</b> cocos.'},
+  {v:prob('No baú havia <b>240 pérolas</b> e o papagaio trouxe mais <b>130 pérolas</b>.'),
+   q:'Quantas pérolas há agora no baú?', opts:['370','110','360'], r:0,
+   exp:'"Trouxe mais" pede adição: 240 + 130 = <b>370</b> pérolas.'},
+  {v:prob('O baú tinha <b>195 moedas</b> e <b>60 moedas</b> caíram no mar.'),
+   q:'Quantas moedas sobraram no baú?', opts:['135','255','145'], r:0,
+   exp:'"Caíram" tira moedas, então é subtração: 195 − 60 = <b>135</b> moedas.'},
+  {v:prob('Na ilha há <b>150 palmeiras</b> do lado norte e <b>128 palmeiras</b> do lado sul.'),
+   q:'Quantas palmeiras a ilha tem no total?', opts:['278','268','22'], r:0,
+   exp:'"No total" pede adição: 150 + 128 = <b>278</b> palmeiras.'}
+ ]},
+
+/* ---------- 4. MAPA QUADRICULADO ---------- */
+4:{title:'🗺️ Mapa Quadriculado',
+ win:'Você acha qualquer coisa no mapa usando coluna e linha! 🗺️',
+ pills:[
+  {e:'🦜🗺️', t:'O mapa da ilha é uma <span class="hl">malha quadriculada</span>: cheio de quadradinhos!'},
+  {e:'⬆️', t:'<span class="hl-b">COLUNA</span> é a fileira <b>em pé</b>, como um poste. Cada coluna tem uma <b>letra</b>: A, B, C, D, E.'},
+  {e:'➡️', t:'<span class="hl-r">LINHA</span> é a fileira <b>deitada</b>, como o horizonte. Cada linha tem um <b>número</b>: 1, 2, 3, 4, 5.'},
+  {e:'📍', t:'A <b>casa</b> é o encontro dos dois: coluna C com linha 3 = <span class="hl">C3</span>. Primeiro a letra, depois o número!'},
+  {e:'🧭', t:'Também usamos: <b>acima, abaixo, à direita, à esquerda</b> e <b>entre</b>.'},
+  {e:'💎', t:'Vamos achar os tesouros do mapa!'}
+ ],
+ qs:[
+  {v:gridHTML(MAPA_ILHA,false), q:'Em que casa está o baú 🧰?', opts:['D4','C4','D3'], r:0,
+   exp:'O baú está na coluna <b>D</b> e na linha <b>4</b>. Primeiro a letra, depois o número: <b>D4</b>.'},
+  {v:gridHTML(MAPA_ILHA,false), q:'O que está na casa C3?', opts:['🦜 o papagaio','🐙 o polvo','🌴 a palmeira'], r:0,
+   exp:'Desça pela coluna C até a linha 3: lá está o <b>papagaio</b> 🦜.'},
+  {tipo:'grid', grid:{items:MAPA_ILHA.items}, q:'Toque na casa E5, onde brilha o diamante 💎.', r:'E5',
+   exp:'A coluna E é a última e a linha 5 é a de baixo. O encontro delas é a casa <b>E5</b>.'},
+  {q:'As fileiras que ficam EM PÉ, como um poste, e têm letras são as...', opts:['colunas','linhas','casas'], r:0,
+   exp:'Fileira em pé = <b>coluna</b> (tem letra). Fileira deitada = linha (tem número).'},
+  {v:gridHTML(MAPA_ILHA,false), q:'O coco 🥥 está na casa D3. Ele fica à direita ou à esquerda do papagaio 🦜 (C3)?', opts:['À direita','À esquerda'], r:0,
+   exp:'A coluna D vem <b>depois</b> da coluna C, então o coco está <b>à direita</b> do papagaio.'},
+  {tipo:'grid', grid:{items:MAPA_ILHA.items}, q:'Toque na casa onde está a palmeira 🌴.', r:'B1',
+   exp:'A palmeira está na coluna <b>B</b>, na primeira linha: casa <b>B1</b>.'},
+  {v:gridHTML(MAPA_ILHA,false), q:'Qual figura está na mesma coluna do baú (coluna D), mas na linha 2?', opts:['🗿 a estátua','🐙 o polvo','🐚 a concha'], r:0,
+   exp:'Descendo a coluna D: linha 2 tem a <b>estátua</b> 🗿, linha 3 o coco e linha 4 o baú.'},
+  {v:gridHTML(MAPA_ILHA,false), q:'O polvo 🐙 está na coluna A e na linha 2. Como escrevemos essa casa?', opts:['A2','2A','B2'], r:0,
+   exp:'Escrevemos sempre a <b>letra primeiro</b> e o número depois: <b>A2</b>.'},
+  {v:gridHTML(MAPA_ILHA,false), q:'O que está logo ABAIXO da estátua 🗿 (casa D2)?', opts:['🥥 o coco','🧰 o baú','🐚 a concha'], r:0,
+   exp:'Abaixo é descer uma linha: de D2 para D3, e em D3 está o <b>coco</b> 🥥.'}
+ ]},
+
+/* ---------- 5. ROTA DO NAVIO ---------- */
+5:{title:'🧭 Rota do Navio',
+ win:'Você navegou por todas as rotas seguindo o código de setas! 🧭',
+ pills:[
+  {e:'🦜🧭', t:'O navio anda pelo mapa seguindo um <span class="hl">código de setas</span>.'},
+  {e:'⬆️⬇️', t:'A seta <b>⬆️</b> faz o navio <span class="hl-b">subir</span> 1 quadradinho. A seta <b>⬇️</b> faz ele <span class="hl-b">descer</span> 1.'},
+  {e:'➡️⬅️', t:'A seta <b>➡️</b> leva 1 quadradinho para a <span class="hl-r">direita</span>. A <b>⬅️</b> leva 1 para a <span class="hl-r">esquerda</span>.'},
+  {e:'👆', t:'Siga <span class="hl">uma seta de cada vez</span> com o dedo, contando os quadradinhos.'},
+  {e:'📏', t:'O <b>caminho mais curto</b> é o que passa por <span class="hl">menos quadradinhos</span>. Sem ziguezague!'},
+  {e:'⛵', t:'Solte as velas, jovem aprendiz!'}
+ ],
+ qs:[
+  {tipo:'grid', grid:{mark:'A5'}, v:setas('⬆️ ⬆️ ➡️ ➡️'), q:'O navio ⛵ está em A5 e segue este código. Toque na casa onde ele CHEGA.', r:'C3',
+   exp:'Subiu 2 (A5 → A4 → A3) e andou 2 para a direita (A3 → B3 → C3). Ele chega em <b>C3</b>.'},
+  {tipo:'grid', grid:{mark:'B4'}, v:setas('➡️ ➡️ ⬆️'), q:'O navio ⛵ está em B4. Toque na casa onde ele CHEGA.', r:'D3',
+   exp:'Duas para a direita (B4 → C4 → D4) e uma para cima (D4 → D3). Chega em <b>D3</b>.'},
+  {q:'Do baú, na casa A1, até a palmeira, na casa A4: quantos quadradinhos o navio anda no caminho mais curto?', opts:['3','4','2'], r:0,
+   exp:'Da linha 1 até a linha 4 são <b>3</b> quadradinhos: A1 → A2 → A3 → A4.'},
+  {tipo:'grid', grid:{mark:'C5'}, v:setas('⬆️ ➡️ ⬆️ ➡️'), q:'O navio ⛵ está em C5. Toque na casa onde ele CHEGA.', r:'E3',
+   exp:'C5 → C4 (sobe) → D4 (direita) → D3 (sobe) → E3 (direita). Chega em <b>E3</b>.'},
+  {q:'Qual código leva o navio da casa C5 até a casa C3?', opts:['⬆️ ⬆️','⬇️ ⬇️','➡️ ➡️'], r:0,
+   exp:'A linha 3 fica <b>acima</b> da linha 5, e são 2 quadradinhos. Por isso <b>⬆️ ⬆️</b>.'},
+  {q:'A seta ⬇️ manda o navio...', opts:['descer 1 quadradinho','subir 1 quadradinho','ir para a direita'], r:0,
+   exp:'A seta apontando para baixo faz o navio <b>descer 1 quadradinho</b> (vai para a linha de baixo).'},
+  {tipo:'grid', grid:{mark:'E4'}, v:setas('⬅️ ⬅️ ⬆️'), q:'O navio ⛵ está em E4. Toque na casa onde ele CHEGA.', r:'C3',
+   exp:'Duas para a esquerda (E4 → D4 → C4) e uma para cima (C4 → C3). Chega em <b>C3</b>.'},
+  {q:'Da casa B2 até a casa D4, no caminho mais curto, são quantos quadradinhos?', opts:['4','2','6'], r:0,
+   exp:'São 2 para a direita (B → C → D) e 2 para baixo (2 → 3 → 4): 2 + 2 = <b>4</b> quadradinhos.'},
+  {tipo:'grid', grid:{mark:'A1'}, v:setas('⬇️ ➡️ ➡️ ⬇️'), q:'O navio ⛵ está em A1. Toque na casa onde ele CHEGA.', r:'C3',
+   exp:'A1 → A2 (desce) → B2 → C2 (direita) → C3 (desce). Chega em <b>C3</b>.'}
+ ]},
+
+/* ---------- 6. DIÁRIO DE BORDO ---------- */
+6:{title:'📊 Diário de Bordo',
+ win:'Você lê tabelas como um verdadeiro capitão! 📊',
+ pills:[
+  {e:'🦜📓', t:'No diário de bordo o capitão anota tudo em <span class="hl">tabelas</span>.'},
+  {e:'📊', t:'A tabela tem <b>linhas</b> e <b>colunas</b>. Cada linha conta uma coisa: o nome e o número.'},
+  {e:'👀', t:'Para responder, ache a <span class="hl-b">linha certa</span> e leia o número que está nela.'},
+  {e:'➕', t:'"Ao todo" ou "no total" quer dizer <span class="hl">somar</span> todos os números.'},
+  {e:'➖', t:'"Quantos a mais" ou "quantos a menos" quer dizer <span class="hl">subtrair</span> um do outro.'},
+  {e:'📓', t:'Vamos abrir o diário!'}
+ ],
+ qs:[
+  {v:TAB1, q:'Qual tesouro apareceu em MAIOR quantidade no sábado?', opts:['🪙 as moedas','💎 os rubis','🦪 as pérolas'], r:0,
+   exp:'Comparando 50, 20 e 40, o maior número é 50. Foram as <b>moedas</b>.'},
+  {v:TAB1, q:'Quantas peças de tesouro foram achadas AO TODO no sábado?', opts:['110','100','90'], r:0,
+   exp:'"Ao todo" é somar tudo: 50 + 20 + 40 = <b>110</b> peças.'},
+  {v:TAB1, q:'Quantas moedas a MAIS que pérolas foram achadas?', opts:['30','70','20'], r:0,
+   exp:'"Quantas a mais" é subtrair: 50 − 20 = <b>30</b> moedas a mais.'},
+  {v:TAB1, q:'Qual tesouro apareceu em MENOR quantidade?', opts:['🦪 as pérolas','🪙 as moedas','💎 os rubis'], r:0,
+   exp:'O menor número da tabela é 20, que está na linha das <b>pérolas</b>.'},
+  {v:TAB2, q:'Em que dia a tripulação achou MENOS baús?', opts:['Quarta-feira','Segunda-feira','Quinta-feira'], r:0,
+   exp:'Os números são 15, 23, 8 e 30. O menor é 8, na linha da <b>quarta-feira</b>.'},
+  {v:TAB2, q:'Quantos baús foram achados na terça e na quinta JUNTOS?', opts:['53','43','23'], r:0,
+   exp:'"Juntos" é somar essas duas linhas: 23 + 30 = <b>53</b> baús.'},
+  {v:TAB2, q:'Quantos baús a MAIS foram achados na quinta do que na segunda?', opts:['15','45','5'], r:0,
+   exp:'"Quantos a mais" é subtrair: 30 − 15 = <b>15</b> baús a mais.'},
+  {v:TAB2, q:'Quantos baús foram achados na semana inteira?', opts:['76','66','56'], r:0,
+   exp:'Somando todas as linhas: 15 + 23 = 38, depois 38 + 8 = 46, e 46 + 30 = <b>76</b> baús.'}
+ ]}
+};
+
+/* =====================================================
+   TESOURO FINAL — 10 perguntas misturadas
+   ===================================================== */
+var FINAL=[
+  {q:'3 centenas + 4 dezenas + 2 unidades = ?', opts:['342','324','3042'], r:0,
+   exp:'300 + 40 + 2 = <b>342</b>.'},
+  {q:'No número 175, quanto vale o algarismo 7?', opts:['7 dezenas, ou seja 70','7 unidades, ou seja 7','7 centenas, ou seja 700'], r:0,
+   exp:'O 7 está no lugar do meio, o das <b>dezenas</b>: vale 70.'},
+  {q:'Qual é o sucessor de 199? (o número que vem depois)', opts:['200','198','109'], r:0,
+   exp:'Sucessor é somar 1: 199 + 1 = <b>200</b>.'},
+  {q:'Qual destes números é o MAIOR?', opts:['231','213','203'], r:0,
+   exp:'Todos têm 2 centenas. Nas dezenas: 3, 1 e 0. O maior é <b>231</b>.'},
+  {q:'Descubra o padrão (de 10 em 10): 150, 160, 170, ___', opts:['180','171','200'], r:0,
+   exp:'A cada passo soma 10: 170 + 10 = <b>180</b>.'},
+  {v:prob('O capitão tinha <b>120 moedas</b> e ganhou mais <b>145 moedas</b>.'),
+   q:'Quantas moedas ele tem agora, ao todo?', opts:['265','255','25'], r:0,
+   exp:'"Ganhou mais" e "ao todo" pedem adição: 120 + 145 = <b>265</b> moedas.'},
+  {v:prob('O navio levava <b>380 cocos</b> e a tripulação comeu <b>150 cocos</b>.'),
+   q:'Quantos cocos sobraram?', opts:['230','530','330'], r:0,
+   exp:'"Sobraram" pede subtração: 380 − 150 = <b>230</b> cocos.'},
+  {q:'O baú está na coluna C e na linha 2. Em que casa ele está?', opts:['C2','2C','B2'], r:0,
+   exp:'Primeiro a letra da coluna, depois o número da linha: <b>C2</b>.'},
+  {v:setas('➡️ ⬆️'), q:'O navio está na casa B3 e segue este código. Em que casa ele chega?', opts:['C2','C4','A2'], r:0,
+   exp:'B3 → C3 (uma para a direita) → C2 (uma para cima). Ele chega em <b>C2</b>.'},
+  {v:TAB1, q:'Olhando a tabela: quantas peças de tesouro há ao todo?', opts:['110','100','120'], r:0,
+   exp:'50 + 20 + 40 = <b>110</b> peças.'}
+];
+/* =====================================================
+   PÍLULAS DE TEORIA
+   ===================================================== */
+var pillState={p:1, i:0};
+function startP(p){
+  pillState={p:p, i:0};
+  document.getElementById('pillTitle').textContent=EST[p].title;
+  renderPill();
+  go('pill');
+}
+function renderPill(){
+  var P=EST[pillState.p], i=pillState.i;
+  document.getElementById('pillBox').innerHTML='<div class="pe">'+P.pills[i].e+'</div><p>'+P.pills[i].t+'</p>';
+  document.getElementById('pillDots').textContent=P.pills.map(function(_,k){ return k===i?'●':'○'; }).join(' ');
+  document.getElementById('pillNext').textContent=(i===P.pills.length-1)?'🏝️ Começar o desafio!':'Entendi! Próximo ➡️';
+}
+document.getElementById('pillNext').onclick=function(){
+  var P=EST[pillState.p];
+  if(pillState.i < P.pills.length-1){ pillState.i++; renderPill(); }
+  else{ startGame(pillState.p); }
+};
+
+/* =====================================================
+   MOTOR DOS DESAFIOS
+   ===================================================== */
+function area(){ return document.getElementById('gameArea'); }
+function fbEl(){ return document.getElementById('gameFb'); }
+function nextBtn(){ return document.getElementById('gameNext'); }
+var G={};
+
+function setTitle(t,c){ document.getElementById('gameTitle').textContent=t; document.getElementById('gameCount').textContent=c||''; }
+function showFb(ok, html){
+  var f=fbEl();
+  f.className='fb on '+(ok?'ok':'no');
+  f.innerHTML=(ok?'✅ <b>Muito bem!</b> ':'🤔 <b>Quase!</b> ')+html;
+  beep(ok);
+}
+function clearFb(){ var f=fbEl(); f.className='fb'; f.innerHTML=''; nextBtn().style.display='none'; }
+
+function startGame(p){
+  clearFb();
+  G={modo:'est', est:p, list:EST[p].qs, idx:0, title:EST[p].title, montada:[]};
+  qRender();
+  go('game');
+}
+function startFinal(){
+  if(!S.pieces.every(Boolean)) return;
+  clearFb();
+  var ordem=shuffle(idx(FINAL));
+  G={modo:'final', list:ordem.map(function(i){ return FINAL[i]; }), idx:0, score:0, title:'💎 Tesouro Final!', montada:[]};
+  qRender();
+  go('game');
+}
+
+function qRender(){
+  clearFb();
+  if(G.idx>=G.list.length){ G.modo==='final' ? finalEnd() : winParada(); return; }
+  var it=G.list[G.idx];
+  var conta=(G.modo==='final')
+    ? ('Pergunta '+(G.idx+1)+' de '+G.list.length+' • Acertos: '+G.score)
+    : ('Desafio '+(G.idx+1)+' de '+G.list.length);
+  setTitle(G.title, conta);
+
+  var html = it.v ? it.v : '';
+  html += '<div class="q-sentence">'+it.q+'</div>';
+
+  if(it.tipo==='grid'){
+    html += gridHTML(it.grid||{}, true);
+  } else if(it.tipo==='ordem'){
+    G.montada=[];
+    html += '<div class="built" id="builtRow"><span style="color:#B4A98D;font-weight:800;">Monte a ordem aqui...</span></div><div class="balls">';
+    var emb=shuffle(idx(it.nums));
+    for(var k=0;k<emb.length;k++){
+      html += '<button class="ball" id="ball'+emb[k]+'" onclick="oPick('+emb[k]+')">'+it.nums[emb[k]]+'</button>';
+    }
+    html += '</div>';
+  } else {
+    var ordem=shuffle(idx(it.opts));
+    var big=it.opts.every(function(o){ return o.length<=6; });
+    for(var j=0;j<ordem.length;j++){
+      html += '<button class="opt'+(big?' opt-big':'')+'" data-i="'+ordem[j]+'" onclick="qAns(this,'+ordem[j]+')">'+it.opts[ordem[j]]+'</button>';
+    }
+  }
+  area().innerHTML=html;
+}
+
+/* --- resposta de múltipla escolha --- */
+function qAns(btn, i){
+  var it=G.list[G.idx];
+  var opts=document.querySelectorAll('#gameArea .opt');
+  for(var k=0;k<opts.length;k++){
+    opts[k].disabled=true;
+    if(+opts[k].dataset.i===it.r) opts[k].classList.add('right');
+  }
+  if(i===it.r){ if(G.modo==='final') G.score++; showFb(true, it.exp); }
+  else{ btn.classList.add('wrong'); showFb(false, it.exp+'<span class="fb-right">✅ Resposta certa: '+it.opts[it.r]+'</span>'); }
+  goNext();
+}
+
+/* --- resposta na malha quadriculada --- */
+function gAns(cell){
+  var it=G.list[G.idx];
+  var cells=document.querySelectorAll('#gameArea .gc');
+  for(var k=0;k<cells.length;k++) cells[k].onclick=null;
+  document.getElementById('cell'+it.r).classList.add('right');
+  if(cell===it.r){ if(G.modo==='final') G.score++; showFb(true, it.exp); }
+  else{
+    document.getElementById('cell'+cell).classList.add('wrong');
+    showFb(false, it.exp+'<span class="fb-right">✅ A casa certa é a '+it.r+' (marcada em verde).</span>');
+  }
+  goNext();
+}
+
+/* --- ordenar números --- */
+function oPick(i){
+  var it=G.list[G.idx];
+  var faltam=it.nums.filter(function(n,k){ return G.montada.indexOf(k)<0; });
+  var menor=Math.min.apply(null, faltam);
+  if(it.nums[i]===menor){
+    G.montada.push(i); beep(true);
+    document.getElementById('ball'+i).classList.add('used');
+    document.getElementById('builtRow').innerHTML=G.montada.map(function(k){ return '<span class="bw">'+it.nums[k]+'</span>'; }).join('');
+    if(G.montada.length===it.nums.length){ showFb(true, it.exp); goNext(); }
+  }else{
+    beep(false);
+    showFb(false, 'Esse ainda não é o menor que sobrou. Compare primeiro as <b>centenas</b>; se forem iguais, olhe as <b>dezenas</b>.');
+    area().classList.add('shake');
+    setTimeout(function(){ area().classList.remove('shake'); },350);
+  }
+}
+
+function goNext(){
+  nextBtn().style.display='block';
+  nextBtn().onclick=function(){ G.idx++; qRender(); };
+}
+
+/* --- fim de uma parada --- */
+function winParada(){
+  S.pieces[G.est-1]=true; save(); confetti(30);
+  document.getElementById('wonMsg').textContent=EST[G.est].win;
+  go('won');
+}
+
+/* --- fim do Tesouro Final --- */
+function finalEnd(){
+  var letras='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  if(S.finalScore===null || G.score>S.finalScore || !S.finalCode){
+    S.finalScore=G.score;
+    S.finalCode='SIM-'+String(G.score).padStart(2,'0')+'-'+
+      letras[Math.floor(Math.random()*letras.length)]+letras[Math.floor(Math.random()*letras.length)];
+  }
+  save(); confetti(50);
+  document.getElementById('fimScore').textContent='Você acertou '+G.score+' de '+FINAL.length+'!';
+  document.getElementById('fimMsg').innerHTML = G.score>=8
+    ? '🌟 <b>Capitão da matemática!</b> Você está prontinho para a verificação!'
+    : (G.score>=6
+      ? '👏 <b>Muito bem!</b> Dê uma olhada no Mapa da Revisão e jogue de novo para brilhar ainda mais!'
+      : '💪 <b>Bom treino!</b> Que tal reler o Mapa da Revisão com um adulto e tentar outra vez? Você consegue!');
+  document.getElementById('fimCode').textContent='💎 '+S.finalCode;
+  go('fim');
+}
+
+/* =====================================================
+   ÁREA DOS PAIS
+   ===================================================== */
+function renderPais(){
+  var nomes=['🪙 Centena, dezena e unidade','🔢 Sequência e escrita dos números','⚔️ Situações-problema (+ e −)','🗺️ Localização na malha','🧭 Movimentação (setas)','📊 Interpretação de dados'];
+  var html='<h3>📊 Progresso</h3><ol class="steps">';
+  for(var i=0;i<nomes.length;i++){
+    html+='<li>'+nomes[i]+': '+(S.pieces[i]?'<b style="color:var(--green)">concluído ✅</b>':'<span style="color:var(--gray)">pendente ⏳</span>')+'</li>';
+  }
+  html+='<li>💎 Tesouro Final: '+(S.finalScore!==null?('<b>'+S.finalScore+'/10</b> — código <b>'+S.finalCode+'</b>'):'<span style="color:var(--gray)">ainda não jogado</span>')+'</li></ol>';
+  html+='<p class="save-info">'+(S.savedAt?('Último salvamento automático: '+S.savedAt):'Nenhum progresso salvo ainda.')+'</p>';
+  document.getElementById('paisStatus').innerHTML=html;
+}
+function exportar(){
+  document.getElementById('backupBox').value=JSON.stringify(S);
+  alert('Pronto! Copie o texto da caixinha e guarde (pode colar num WhatsApp ou bloco de notas).');
+}
+function importar(){
+  try{
+    var v=document.getElementById('backupBox').value.trim();
+    if(!v){ alert('Cole primeiro o código do backup na caixinha.'); return; }
+    S=Object.assign(S, JSON.parse(v)); save(); renderPais();
+    alert('Progresso restaurado com sucesso! 🎉');
+  }catch(e){ alert('Ops, esse código não parece um backup válido.'); }
+}
+function zerar(){
+  if(confirm('Tem certeza? Todo o progresso será apagado.')){
+    S={pieces:[false,false,false,false,false,false], finalScore:null, finalCode:null, savedAt:null};
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    refreshMenu(); renderPais();
+  }
+}
+
+refreshMenu();
+
+</script>
+</body>
+</html>
